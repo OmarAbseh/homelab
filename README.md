@@ -4,14 +4,15 @@ A self-hosted cloud-security and infrastructure lab I run on a single Linux host
 
 This repos purpose is documenting the lab: every service has a manifest or script here, so the whole thing can be rebuilt from these files.
 
-## Current state (verified 5 Nov 2026)
+## Current state (verified 5 Nov 2026, updated 28 Nov)
 
 | Layer | What is running | Status |
 |---|---|---|
 | Host | Kali Linux, Intel i7-10750H, 32 GB RAM | up |
 | Container runtime | Docker | installed |
 | Orchestration | k3s (single-node Kubernetes), v1.37.1 | healthy, 1 node Ready |
-| Workload | `web-app` (nginx), 1 replica | running |
+| Workload | `web-app` (nginx:alpine), 1 replica | running |
+| Image security | Trivy image scan + remediation: nginx went from 124 High/Critical CVEs to 3 by switching to `nginx:alpine` | done |
 | Local AI | Ollama (llama3.1:8b, llama3.2:3b, qwen2.5:14b) | running as a service |
 | Ingress | Traefik (ships with k3s), reachable on the LAN | running |
 
@@ -53,11 +54,13 @@ homelab/
 
 ## Roadmap
 
+Done
+- Image vulnerability scanning with Trivy, and remediation (see `docs/02-container-security-trivy.md`).
+
 Built next
 1. A dashboard (Homarr or Homepage) to see every service in one place, reachable from the iPad.
-2. Image vulnerability scanning with Trivy.
-3. Monitoring: Prometheus and Grafana.
-4. A SIEM layer (Wazuh or Security Onion) for log collection and detection.
-5. Network segmentation and a firewall (pfSense).
+2. Monitoring: Prometheus and Grafana.
+3. A SIEM layer (Wazuh or Security Onion) for log collection and detection.
+4. Network segmentation and a firewall (pfSense).
 
 Each layer gets its own folder and a short write-up before it is called done.
