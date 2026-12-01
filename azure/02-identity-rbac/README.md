@@ -5,6 +5,6 @@
 > **Assigned access control (IAM) inside resource group 'rung-b-rback' to entra id group 'rbac-readers'**
 > **Since I am the subscription owner i was getting owner access + reader access (from rbac-readers) membership, so I am creating a user**
 > **Creating user test-reader, test-reader@omarabsahoutlook.onmicrosoft.com, and verified test-reader gets reader access through his membership to rbac-readers to read rung-b-rback**
-> **Created a custom-role "Reader-no-keyvault", where I cloned the Reader role and modified the JSON by adding in NotActions{}, Microsoft.KeyVault/star/reader. which provokes reading keyvault content from members who got assigned this role**
+> **Created a custom-role "Reader-no-keyvault", where I cloned the Reader role and modified the JSON by adding in NotActions{}, Microsoft.KeyVault/star/read. which revokes reading keyvault content from members who got assigned this role**
 > **While testing the Acess Control(IAM), and checking current role assignments, USER 'test-reader' was assigner a "Reader" role assosiated with group 'rbac-readers' and the custom 'Reader-no-keyvault' Role, since RBAC is additive, test-reader user can still see keyvault content and read it.**
 
