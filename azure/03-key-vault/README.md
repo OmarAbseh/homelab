@@ -28,3 +28,9 @@
 > I also gave test-reader user a key vaults secrets user, scoped down to vault secrets1 only, which gave him get, list permissions to read the secret value, not just the name.
 > Since the RBAC is additive, reader-no-keyvault role made earlier in [02-identity-rbac] never mattered cause rbac gives the permissions additively so test-reader was able to see key-vaults and read secrets since he was assigned Key vault secrets user, reader-no-keyvault was a management plane, key vault secrets user is data plane.
 
+
+## Network firewall: a second, separate gate
+> so to make this even more secure the good practice is to limit key-vaults to a specific Vnet, trusted ips, or azure services. RBAC rule gives me the permission to read it, and the firewall checks if i can even reach it.
+> both must pass. Network settings have 3 postures: All networks, selected networks+IPs, private endpoint.
+> i locked it to my own public IP, could still read the secret, because i passed both gates, if my ip were removed id be blocked at the network gate layer even as a Secret officer.
+
