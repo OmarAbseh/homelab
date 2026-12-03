@@ -10,7 +10,7 @@
 secrets/
 *secret*
 *password*
-
+*.swp
 # Kubernetes credentials (kubeconfig gives full cluster access)
 kubeconfig
 *.kubeconfig
