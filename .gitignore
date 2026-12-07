@@ -36,3 +36,4 @@ credentials
 # Logs and local data
 *.log
 data/
+wazuh-docker/

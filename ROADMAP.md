@@ -10,15 +10,27 @@ without work). The tree below grows *out of* the work, one rung at a time.
 
 ## Current state (what actually exists)
 
-- `azure/01-secure-network-nsg-asg/` — Rung A, Secure Network (VNet/subnets/NSG). ✅
-- `azure/02-identity-rbac/` — Rung B, Identity & RBAC. ◀ in progress
-- `kubernetes/web-app/`, `scripts/`, `docs/` — real, with content.
+Azure (cloud half):
+- `azure/01-secure-network-nsg-asg/` — Rung A, Secure Network (VNet/subnets/NSG/ASG). ✅
+- `azure/02-identity-rbac/` — Rung B, Identity & RBAC (Entra, custom roles). ✅
+- `azure/03-key-vault/` — Rung C, Key Vault (management vs data plane, network firewall). ✅
+- `azure/04-logging-monitoring/` — Rung D, Logging & Monitoring (Log Analytics, KQL). ✅
+
+On-prem half:
+- `kubernetes/web-app/`, `scripts/` — real, with content.
+- `docs/01-current-state.md`, `docs/02-container-security-trivy.md` — k3s + Trivy work.
+- `docs/03-siem-wazuh.md` — **Wazuh SIEM running** (manager + indexer + dashboard in Docker, agent on the host, live detections). The SIEM/Wazuh rung landed early on the on-prem side.
+
+(The Wazuh stack itself is deployed from the upstream `wazuh-docker` clone, which is gitignored; the write-up and config live here.)
 
 ## The ladder (each rung adds its folder when it has real work)
 
 ```
-A Secure Network ✅ → B Identity & RBAC ◀ → C Secrets → D Logging → E Posture → F IaC → G SIEM/Wazuh
+A Secure Network ✅ → B Identity & RBAC ✅ → C Secrets ✅ → D Logging ✅ → E Posture ◀ → F IaC → G SIEM/Wazuh ✅ (on-prem)
 ```
+
+Next up: rung E (Posture / Defender for Cloud) on the Azure side, and on-prem Prometheus/Grafana metrics
+plus detection engineering (write rules, catch attacks) on the Wazuh side.
 
 ## Target architecture (aspiration — do NOT mkdir this yet)
 

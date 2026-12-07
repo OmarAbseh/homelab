@@ -1,29 +1,77 @@
-# Homelab
+# Hybrid Cloud-Security Lab
 
-A self-hosted cloud-security and infrastructure lab I run on a single Linux host. I use it to learn and practice containers, Kubernetes, monitoring, and security operations.
+A self-hosted security lab I build and document as I learn cloud and SOC engineering. It is two halves
+that make one story: an **on-prem Kubernetes homelab** on a single Linux host, and an **Azure cloud
+environment** built hands-on. Everything is written up here so the lab can be rebuilt from these files,
+and so the errors and fixes are part of the record, not hidden.
 
-This repos purpose is documenting the lab: every service has a manifest or script here, so the whole thing can be rebuilt from these files.
+The goal is a hybrid setup where both halves are monitored by a SIEM and managed as code, which is what
+real cloud-security and SOC work looks like.
 
-## Current state (verified 5 Nov 2026, updated 28 Nov)
+## Current state (updated 6 Dec 2026)
+
+**On-prem homelab**
 
 | Layer | What is running | Status |
 |---|---|---|
 | Host | Kali Linux, Intel i7-10750H, 32 GB RAM | up |
-| Container runtime | Docker | installed |
-| Orchestration | k3s (single-node Kubernetes), v1.37.1 | healthy, 1 node Ready |
-| Workload | `web-app` (nginx:alpine), 1 replica | running |
-| Image security | Trivy image scan + remediation: nginx went from 124 High/Critical CVEs to 3 by switching to `nginx:alpine` | done |
-| Local AI | Ollama (llama3.1:8b, llama3.2:3b, qwen2.5:14b) | running as a service |
-| Ingress | Traefik (ships with k3s), reachable on the LAN | running |
+| Orchestration | k3s single-node Kubernetes | healthy, 1 node Ready |
+| Workload | web-app (nginx:alpine), as code | running |
+| Image security | Trivy scan + remediation (124 High/Critical CVEs down to 3) | done |
+| Local AI | Ollama (llama3.1:8b, llama3.2:3b, qwen2.5:14b) | running |
+| **SIEM** | **Wazuh (manager + indexer + dashboard) in Docker, agent on the host** | **running, detecting** |
 
-this is an early lab. The Kubernetes workload is a single nginx pod, and monitoring and SIEM layers are planned, not yet built.
+**Azure (cloud half)** — hands-on labs on the CLI and Portal, torn down after each one to control cost,
+working toward AZ-104 then SC-200 / AZ-500:
 
-## Architecture
+| Rung | Lab | Status |
+|---|---|---|
+| A | Secure network (VNet, NSG, ASG, segmentation, Network Watcher) | done |
+| B | Identity and RBAC (Entra ID, custom roles, least privilege) | done |
+| C | Key Vault (management vs data plane, firewall as a second gate) | done |
+| D | Logging and monitoring (Log Analytics, KQL, Key Vault audit query) | done |
+
+The Wazuh SIEM already correlates failed-login attacks into higher-severity alerts, benchmarks the host
+against the CIS Linux Benchmark, and tracks CVEs on installed packages. The on-prem and Azure halves are
+documented separately for now. Linking them (forwarding Azure logs into the SIEM) is the next big step.
+
+## Repo layout
+
+```
+homelab/
+├── README.md                 this file
+├── ROADMAP.md                the target shape of the project
+├── azure/                    Azure labs, one folder per rung, each with its own write-up
+│   ├── 01-secure-network-nsg-asg/
+│   ├── 02-identity-rbac/
+│   ├── 03-key-vault/
+│   └── 04-logging-monitoring/
+├── kubernetes/
+│   └── web-app/              the nginx workload, as code
+├── docs/                     on-prem homelab write-ups
+│   ├── 01-current-state.md
+│   ├── 02-container-security-trivy.md
+│   └── 03-siem-wazuh.md
+└── scripts/                  health checks and helpers
+```
+
+## Where to start
+- Cloud security: the `azure/` folder, rungs A to D (each has what I built, the commands, the errors, and what I proved).
+- The SIEM: `docs/03-siem-wazuh.md`.
+- Container security: `docs/02-container-security-trivy.md`.
+
+## Architecture (on-prem half)
 
 ```mermaid
 flowchart TD
     subgraph HOST["Kali Linux host (i7-10750H, 32GB RAM)"]
         OLLAMA["Ollama\nlocal LLMs\nsystemd service"]
+        subgraph WAZUH["Wazuh SIEM (Docker)"]
+            MGR["manager"]
+            IDX["indexer (OpenSearch)"]
+            DASH["dashboard"]
+        end
+        AGENT["Wazuh agent\n(on the host)"] --> MGR
         subgraph K3S["k3s single-node cluster"]
             TRAEFIK["Traefik ingress\nLoadBalancer on LAN"]
             COREDNS["CoreDNS"]
@@ -34,33 +82,12 @@ flowchart TD
         end
     end
     LAN["Home network\n192.168.1.0/24"] --> TRAEFIK
-    IPAD["iPad (planned dashboard)"] -.planned.-> TRAEFIK
 ```
 
-## Repo layout
-
-```
-homelab/
-├── README.md                     this file
-├── kubernetes/
-│   └── web-app/
-│       ├── deployment.yaml       the nginx workload, as code
-│       └── service.yaml          exposes it inside the cluster
-├── docs/
-│   └── 01-current-state.md       full inventory and how it was verified
-└── scripts/                      health checks and helpers
-```
-
+*(The Azure half is built per-lab and torn down, so it is documented in `azure/` rather than shown as live infrastructure here.)*
 
 ## Roadmap
 
-Done
-- Image vulnerability scanning with Trivy, and remediation (see `docs/02-container-security-trivy.md`).
-
-Built next
-1. A dashboard (Homarr or Homepage) to see every service in one place, reachable from the iPad.
-2. Monitoring: Prometheus and Grafana.
-3. A SIEM layer (Wazuh or Security Onion) for log collection and detection.
-4. Network segmentation and a firewall (pfSense).
-
-Each layer gets its own folder and a short write-up before it is called done.
+Short version: on-prem metrics (Prometheus + Grafana), then detection engineering on the SIEM (generate
+an attack, write a rule, catch it), then the hybrid link (Azure logs into the SIEM). Full target shape in
+`ROADMAP.md`.
