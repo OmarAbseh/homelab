@@ -57,6 +57,39 @@ sudo", at level 10:
 
 ![Wazuh Threat Hunting showing the failed-sudo correlation](../Pics/Threats.png)
 
+
+## Custom detection rule
+
+The built-in rules catch a lot, but detection engineering means writing your own for the things they do
+not cover. Custom rules go in `local_rules.xml` on the manager, and they use rule IDs from 100000 up (the
+user range, so they do not collide with Wazuh's built-in rules).
+
+I wrote a simple one to prove the workflow end to end:
+
+```xml
+<group name="local,custom,">
+  <rule id="100100" level="12">
+    <match>OMAR_SOC_TEST</match>
+    <description>Custom rule fired: OMAR_SOC_TEST marker detected in logs.</description>
+  </rule>
+</group>
+```
+
+It fires at level 12 whenever a log line contains `OMAR_SOC_TEST`. I added it to the manager, restarted
+the manager so it loaded, then triggered it from the host with `logger "OMAR_SOC_TEST simulated
+unauthorized access"`. My agent reads the systemd journal, so the message went journal -> agent -> manager,
+matched my rule, and the alert showed up in the dashboard at level 12:
+
+![My custom rule firing at level 12](../Pics/custom_rule.png)
+
+One thing I hit: appending the rule with `docker exec` needed the `-i` flag, otherwise the text I piped in
+never reached the container and nothing got added.
+
+The rule is saved in this repo at `security/wazuh/local_rules.xml`, so it is version-controlled and not
+just living inside the container.
+
+
+
 ## Conclusion
 
 The SIEM was the most interesting part of this project. I like the side of security where you find
